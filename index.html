@@ -1,199 +1,436 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="de">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Eine durchsuchbare Übersicht der Lernseiten, Unterrichtswerkzeuge und Projekte von Danrades.">
     <title>Danrades | Meine Seiten</title>
-    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
-        .container { max-width: 1100px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow: hidden; }
-        header { background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%); color: white; padding: 50px 30px; text-align: center; }
-        header h1 { font-size: 2.5em; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 15px; }
-        header p { font-size: 1.2em; opacity: 0.9; max-width: 600px; margin: 0 auto; }
-        .main-content { padding: 40px 30px; }
-        .section-title { text-align: center; margin-bottom: 30px; }
-        .section-title h2 { color: #2c3e50; font-size: 1.8em; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 12px; }
-        .section-title p { color: #7f8c8d; font-size: 1em; }
-        .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; }
-        .tool-card { background: #f8f9fa; border: 2px solid #ecf0f1; border-radius: 15px; padding: 30px; text-align: center; transition: all 0.3s; text-decoration: none; display: flex; flex-direction: column; align-items: center; gap: 15px; }
-        .tool-card:hover { border-color: #3498db; background: #ebf5fb; transform: translateY(-5px); box-shadow: 0 10px 30px rgba(52, 152, 219, 0.2); }
-        .tool-card .icon { font-size: 3em; color: #3498db; }
-        .tool-card h3 { color: #2c3e50; font-size: 1.4em; }
-        .tool-card p { color: #7f8c8d; font-size: 0.95em; line-height: 1.5; }
-        .tool-card .btn { background: #3498db; color: white; padding: 10px 20px; border-radius: 8px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; transition: all 0.3s; margin-top: auto; }
-        .tool-card:hover .btn { background: #2980b9; }
-        .tool-card.red .icon { color: #e74c3c; }
-        .tool-card.red .btn { background: #e74c3c; }
-        .tool-card.red:hover { border-color: #e74c3c; background: #fdedec; box-shadow: 0 10px 30px rgba(231, 76, 60, 0.2); }
-        .tool-card.red:hover .btn { background: #c0392b; }
-        .tool-card.green .icon { color: #27ae60; }
-        .tool-card.green .btn { background: #27ae60; }
-        .tool-card.green:hover { border-color: #27ae60; background: #eafaf1; box-shadow: 0 10px 30px rgba(39, 174, 96, 0.2); }
-        .tool-card.green:hover .btn { background: #229954; }
-        .tool-card.purple .icon { color: #9b59b6; }
-        .tool-card.purple .btn { background: #9b59b6; }
-        .tool-card.purple:hover { border-color: #9b59b6; background: #f5eef8; box-shadow: 0 10px 30px rgba(155, 89, 182, 0.2); }
-        .tool-card.purple:hover .btn { background: #8e44ad; }
-        .tool-card.orange .icon { color: #f39c12; }
-        .tool-card.orange .btn { background: #f39c12; }
-        .tool-card.orange:hover { border-color: #f39c12; background: #fef5e7; box-shadow: 0 10px 30px rgba(243, 156, 18, 0.2); }
-        .tool-card.orange:hover .btn { background: #e67e22; }
-        .info-section { background: #f8f9fa; border-radius: 15px; padding: 30px; margin-top: 40px; border-left: 4px solid #3498db; }
-        .info-section h3 { color: #2c3e50; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
-        .info-section ul { list-style: none; padding-left: 0; }
-        .info-section li { padding: 8px 0; color: #555; display: flex; align-items: center; gap: 10px; }
-        .info-section li i { color: #27ae60; flex-shrink: 0; }
-        .add-hint { background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 10px; padding: 20px; margin-top: 30px; color: #856404; }
-        .add-hint h4 { margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-        .add-hint code { background: #f8f9fa; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-size: 0.9em; }
-        footer { background: #ecf0f1; padding: 25px; text-align: center; color: #7f8c8d; font-size: 0.9em; display: flex; flex-direction: column; gap: 8px; align-items: center; }
-        footer p { display: flex; align-items: center; gap: 8px; justify-content: center; }
-        footer a { color: #3498db; text-decoration: none; display: inline-flex; align-items: center; gap: 5px; }
-        footer a:hover { text-decoration: underline; }
-        @media (max-width: 600px) { header h1 { font-size: 1.8em; flex-direction: column; } .main-content { padding: 25px 15px; } .tools-grid { grid-template-columns: 1fr; } }
+        :root {
+            color-scheme: light;
+            --ink: #17243b;
+            --muted: #64748b;
+            --accent: #2457d6;
+            --line: #e2e8f0;
+            --surface: #fff;
+            --background: #f3f6fb;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background: var(--background);
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            line-height: 1.55;
+        }
+
+        a { color: inherit; }
+
+        .hero {
+            padding: 64px 24px 58px;
+            color: #fff;
+            background: linear-gradient(125deg, #16233c, #284f9e 72%, #3976c9);
+        }
+
+        .hero__inner, main, footer {
+            width: min(1120px, 100%);
+            margin-inline: auto;
+        }
+
+        .eyebrow {
+            margin: 0 0 12px;
+            color: #c8d8ff;
+            font-size: .78rem;
+            font-weight: 750;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2.4rem, 6vw, 4rem);
+            letter-spacing: -.045em;
+            line-height: 1.08;
+        }
+
+        .hero p:last-child {
+            max-width: 650px;
+            margin: 18px 0 0;
+            color: #e2eaff;
+            font-size: 1.1rem;
+        }
+
+        main { padding: 36px 24px 64px; }
+
+        .directory-heading {
+            display: flex;
+            align-items: end;
+            justify-content: space-between;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 1.45rem;
+            letter-spacing: -.02em;
+        }
+
+        .count {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: .95rem;
+        }
+
+        .search {
+            width: min(340px, 100%);
+            min-height: 46px;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            color: var(--ink);
+            background: var(--surface);
+            font: inherit;
+        }
+
+        .search:focus-visible, a:focus-visible {
+            outline: 3px solid #79a7ff;
+            outline-offset: 3px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+            gap: 16px;
+        }
+
+        .card {
+            display: flex;
+            flex-direction: column;
+            min-height: 200px;
+            padding: 22px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: var(--surface);
+            box-shadow: 0 4px 16px rgb(23 36 59 / 4%);
+            transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: #a9c2f5;
+            box-shadow: 0 12px 28px rgb(23 36 59 / 9%);
+        }
+
+        .card__repo {
+            margin: 0 0 8px;
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 650;
+            overflow-wrap: anywhere;
+        }
+
+        .card h3 {
+            margin: 0;
+            font-size: 1.12rem;
+            line-height: 1.35;
+        }
+
+        .card__description {
+            margin: 9px 0 18px;
+            color: var(--muted);
+            font-size: .92rem;
+        }
+
+        .card__open {
+            align-self: flex-start;
+            margin-top: auto;
+            color: var(--accent);
+            font-size: .92rem;
+            font-weight: 700;
+            text-decoration-thickness: 1px;
+            text-underline-offset: 3px;
+        }
+
+        .subpages {
+            display: grid;
+            gap: 7px;
+            margin: -4px 0 17px;
+            padding: 12px 0 0 18px;
+            border-top: 1px solid var(--line);
+            color: var(--accent);
+            font-size: .88rem;
+        }
+
+        .empty-state {
+            grid-column: 1 / -1;
+            padding: 28px;
+            border: 1px dashed #b8c5d8;
+            border-radius: 14px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        [hidden] { display: none !important; }
+
+        footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 20px 24px 30px;
+            border-top: 1px solid var(--line);
+            color: var(--muted);
+            font-size: .88rem;
+        }
+
+        footer a { color: var(--accent); }
+
+        @media (max-width: 640px) {
+            .hero { padding: 48px 20px 42px; }
+            main { padding: 28px 16px 48px; }
+            .directory-heading { align-items: stretch; flex-direction: column; }
+            .search { width: 100%; }
+            footer { flex-direction: column; padding-inline: 16px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>
-                <i data-lucide="graduation-cap" style="width: 40px; height: 40px;"></i>
-                Danrades – Meine Seiten
-            </h1>
-            <p>Übersicht aller Learning Tools und Projekte – gehostet auf GitHub Pages</p>
-        </header>
-
-        <div class="main-content">
-            <div class="section-title">
-                <h2>
-                    <i data-lucide="layout-grid"></i>
-                    Meine Tools
-                </h2>
-                <p>Wähle ein Tool aus, um es zu öffnen</p>
-            </div>
-
-            <div class="tools-grid" id="tools-grid">
-                <!-- ============================================ -->
-                <!-- HIER NEUE LINKS EINFÜGEN (Template unten)   -->
-                <!-- ============================================ -->
-
-                <!-- Beispiel 1: LearningApp -->
-                <a href="https://danrades.github.io/WWII/" class="tool-card red" target="_blank">
-                    <div class="icon">
-                        <i data-lucide="book-open"></i>
-                    </div>
-                    <h3>Kriegsende und der Weg zum Frieden</h3>
-                    <p>Interaktive LearningApp zum Thema „Kriegsende und Frieden nach dem Zweiten Weltkrieg" – 6 Übungen.</p>
-                    <div class="btn">
-                        <i data-lucide="external-link"></i>
-                        App öffnen
-                    </div>
-                </a>
-
-                <!-- Beispiel 2: QR Code Generator -->
-                <a href="https://danrades.github.io/qrcode/qr-generator.html" class="tool-card green" target="_blank">
-                    <div class="icon">
-                        <i data-lucide="qr-code"></i>
-                    </div>
-                    <h3>QR Code Generator</h3>
-                    <p>Erstelle individuelle QR Codes mit Einstellungen für Farben, Eckenradien, Größe und mehr.</p>
-                    <div class="btn">
-                        <i data-lucide="external-link"></i>
-                        Generator öffnen
-                    </div>
-                </a>
-   <a href="https://danrades.github.io/IntStudiesRevision/" class="tool-card yellow" target="_blank">
-                    <div class="icon">
-                        <i data-lucide="book-open"></i>
-                    </div>
-                    <h3>Intercultural Studies Revision</h3>
-                    <p></p>
-                    <div class="btn">
-                        <i data-lucide="external-link"></i>
-                      App öffnen
-                    </div>
-                </a>
-  <a href="https://danrades.github.io/promisesprogress/" class="tool-card beige" target="_blank">
-                    <div class="icon">
-                        <i data-lucide="book-open"></i>
-                    </div>
-                    <h3>Promises and progress</h3>
-                    <p></p>
-                    <div class="btn">
-                        <i data-lucide="external-link"></i>
-                      App öffnen
-                    </div>
-             
-                </a>
-                <!-- ============================================ -->
-                <!-- NEUE LINKS HIER EINFÜGEN                     -->
-                <!-- ============================================ -->
-
-            </div>
-
-            <div class="add-hint">
-                <h4>
-                    <i data-lucide="lightbulb"></i>
-                    Neuen Link hinzufügen
-                </h4>
-                <p>Kopiere den folgenden Block und füge ihn oberhalb des Kommentars <code>&lt;!-- NEUE LINKS HIER EINFÜGEN --&gt;</code> ein. Ersetze <code>URL</code>, <code>ICON-NAME</code>, <code>TITEL</code>, <code>BESCHREIBUNG</code> und optional die Farbe (red, green, purple, orange).</p>
-                <pre style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 15px; overflow-x: auto; font-size: 0.85em;"><code>&lt;a href="URL" class="tool-card red" target="_blank"&gt;
-    &lt;div class="icon"&gt;
-        &lt;i data-lucide="ICON-NAME"&gt;&lt;/i&gt;
-    &lt;/div&gt;
-    &lt;h3&gt;TITEL&lt;/h3&gt;
-    &lt;p&gt;BESCHREIBUNG&lt;/p&gt;
-    &lt;div class="btn"&gt;
-        &lt;i data-lucide="external-link"&gt;&lt;/i&gt;
-        Öffnen
-    &lt;/div&gt;
-&lt;/a&gt;</code></pre>
-            </div>
-
-            <div class="info-section">
-                <h3>
-                    <i data-lucide="info"></i>
-                    Über diese Seite
-                </h3>
-                <ul>
-                    <li>
-                        <i data-lucide="check-circle"></i>
-                        Alle Tools sind kostenlos und ohne Anmeldung nutzbar
-                    </li>
-                    <li>
-                        <i data-lucide="check-circle"></i>
-                        Optimiert für PC, Tablet und Smartphone
-                    </li>
-                    <li>
-                        <i data-lucide="check-circle"></i>
-                        Gehostet auf GitHub Pages – keine externen Server nötig
-                    </li>
-                    <li>
-                        <i data-lucide="check-circle"></i>
-                        Neue Links jederzeit bequem ergänzbar
-                    </li>
-                </ul>
-            </div>
+    <header class="hero">
+        <div class="hero__inner">
+            <p class="eyebrow">Danrades · GitHub Pages</p>
+            <h1>Meine Seiten</h1>
+            <p>Lernseiten, Unterrichtswerkzeuge und Projekte an einem Ort. Suche nach einem Titel oder Repository, um direkt loszulegen.</p>
         </div>
+    </header>
 
-        <footer>
-            <p>
-                <i data-lucide="github"></i>
-                Hosted on GitHub Pages | © 2026 Danrades
-            </p>
-            <p>
-                <a href="https://github.com/danrades" target="_blank">
-                    <i data-lucide="external-link"></i>
-                    GitHub Profil ansehen
-                </a>
-            </p>
-        </footer>
-    </div>
+    <main>
+        <section aria-labelledby="directory-title">
+            <div class="directory-heading">
+                <div>
+                    <h2 id="directory-title">Seitenverzeichnis</h2>
+                    <p class="count" id="result-count" aria-live="polite"></p>
+                </div>
+                <label>
+                    <span class="visually-hidden">Seiten durchsuchen</span>
+                    <input class="search" id="search" type="search" placeholder="Seiten durchsuchen …" autocomplete="off">
+                </label>
+            </div>
+
+            <div class="grid" id="pages">
+                <article class="card" data-search="klassenspiele vertretungsstunden toolbox unterricht">
+                    <p class="card__repo">klassenspiele</p>
+                    <h3>Vertretungsstunden-Toolbox</h3>
+                    <p class="card__description">Materialien und digitale Werkzeuge für Vertretungsstunden.</p>
+                    <a class="card__open" href="https://danrades.github.io/klassenspiele/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="if-clauses type 1 type 2 christmas edition english">
+                    <p class="card__repo">if-clauses</p>
+                    <h3>If-Clauses Type 1 &amp; 2 – Christmas Edition</h3>
+                    <p class="card__description">Interaktive Übungen zu englischen Bedingungssätzen.</p>
+                    <a class="card__open" href="https://danrades.github.io/if-clauses/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="sl-protokoll schulleitungssitzung protokoll">
+                    <p class="card__repo">sl-protokoll</p>
+                    <h3>Schulleitungssitzung – Protokoll</h3>
+                    <p class="card__description">Digitales Protokoll für Schulleitungssitzungen.</p>
+                    <a class="card__open" href="https://danrades.github.io/sl-protokoll/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="immigration_us immigration and belonging learning page">
+                    <p class="card__repo">immigration_us</p>
+                    <h3>Immigration and Belonging</h3>
+                    <p class="card__description">An English-language learning page about immigration and belonging.</p>
+                    <a class="card__open" href="https://danrades.github.io/immigration_us/" target="_blank" rel="noopener noreferrer">Open page ↗</a>
+                </article>
+
+                <article class="card" data-search="classroom-tools classroom tools">
+                    <p class="card__repo">classroom-tools</p>
+                    <h3>Classroom Tools</h3>
+                    <p class="card__description">A collection of tools for the classroom.</p>
+                    <a class="card__open" href="https://danrades.github.io/classroom-tools/classroom-tools.html" target="_blank" rel="noopener noreferrer">Open page ↗</a>
+                </article>
+
+                <article class="card" data-search="imperialismus_9_stationenlernen stationenlernen imperialismus aufgaben">
+                    <p class="card__repo">imperialismus_9_stationenlernen</p>
+                    <h3>Stationenlernen Imperialismus · Aufgaben</h3>
+                    <p class="card__description">Aufgaben und Materialien zum Stationenlernen Imperialismus.</p>
+                    <a class="card__open" href="https://danrades.github.io/imperialismus_9_stationenlernen/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="imperialismus_afrika afrika im fokus lernen testen">
+                    <p class="card__repo">imperialismus_afrika</p>
+                    <h3>Afrika im Fokus · Lernen &amp; Testen</h3>
+                    <p class="card__description">Lern- und Testmaterial über Imperialismus in Afrika.</p>
+                    <a class="card__open" href="https://danrades.github.io/imperialismus_afrika/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="imperialismus gruppenmaterialien indien namibia china korea algerien">
+                    <p class="card__repo">Imperialismus</p>
+                    <h3>Imperialismus · Gruppenmaterialien</h3>
+                    <p class="card__description">Gruppenmaterialien zu Imperialismus in fünf Regionen.</p>
+                    <a class="card__open" href="https://danrades.github.io/Imperialismus/" target="_blank" rel="noopener noreferrer">Übersicht öffnen ↗</a>
+                    <ul class="subpages" aria-label="Gruppenseiten">
+                        <li><a href="https://danrades.github.io/Imperialismus/gruppe-1-indien.html" target="_blank" rel="noopener noreferrer">Großbritannien und Indien</a></li>
+                        <li><a href="https://danrades.github.io/Imperialismus/gruppe-2-namibia.html" target="_blank" rel="noopener noreferrer">Deutsches Reich und Namibia</a></li>
+                        <li><a href="https://danrades.github.io/Imperialismus/gruppe-3-china.html" target="_blank" rel="noopener noreferrer">Ausländische Mächte in China</a></li>
+                        <li><a href="https://danrades.github.io/Imperialismus/gruppe-4-korea.html" target="_blank" rel="noopener noreferrer">Japan und Korea</a></li>
+                        <li><a href="https://danrades.github.io/Imperialismus/gruppe-5-algerien.html" target="_blank" rel="noopener noreferrer">Frankreich und Algerien</a></li>
+                    </ul>
+                </article>
+
+                <article class="card" data-search="kaiserreich_escapequest escapequest kaiserreich">
+                    <p class="card__repo">kaiserreich_escapequest</p>
+                    <h3>EscapeQuest Kaiserreich</h3>
+                    <p class="card__description">Ein interaktiver Durchlauf durch das Kaiserreich.</p>
+                    <a class="card__open" href="https://danrades.github.io/kaiserreich_escapequest/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="juedisches_leben_kaiserreich jüdisches leben kaiserreich lernpfad">
+                    <p class="card__repo">juedisches_leben_kaiserreich</p>
+                    <h3>Jüdisches Leben im Kaiserreich · Lernpfad</h3>
+                    <p class="card__description">Ein Lernpfad zum jüdischen Leben im Deutschen Kaiserreich.</p>
+                    <a class="card__open" href="https://danrades.github.io/juedisches_leben_kaiserreich/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="tensepractice time detectives year 10 english tense">
+                    <p class="card__repo">tensepractice</p>
+                    <h3>Time Detectives | Year 10 English</h3>
+                    <p class="card__description">English grammar practice in a detective-themed learning app.</p>
+                    <a class="card__open" href="https://danrades.github.io/tensepractice/" target="_blank" rel="noopener noreferrer">Open page ↗</a>
+                </article>
+
+                <article class="card" data-search="quizball moderationsmodus quiz">
+                    <p class="card__repo">quizball</p>
+                    <h3>Quizball – Moderationsmodus</h3>
+                    <p class="card__description">Ein Quiz-Werkzeug im Moderationsmodus.</p>
+                    <a class="card__open" href="https://danrades.github.io/quizball/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="FluchtVertreibung flucht vertreibung übungen quiz">
+                    <p class="card__repo">FluchtVertreibung</p>
+                    <h3>Flucht und Vertreibung – Übungen und Quiz</h3>
+                    <p class="card__description">Interaktive Übungen und ein Quiz zum Thema Flucht und Vertreibung.</p>
+                    <a class="card__open" href="https://danrades.github.io/FluchtVertreibung/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="IntStudiesChecklist exam preparation checklist intercultural studies">
+                    <p class="card__repo">IntStudiesChecklist</p>
+                    <h3>Exam Preparation Checklist</h3>
+                    <p class="card__description">A checklist for Intercultural Studies exam preparation.</p>
+                    <a class="card__open" href="https://danrades.github.io/IntStudiesChecklist/" target="_blank" rel="noopener noreferrer">Open page ↗</a>
+                </article>
+
+                <article class="card" data-search="ObamaCartoon interactive cartoon analysis history progress">
+                    <p class="card__repo">ObamaCartoon</p>
+                    <h3>Interactive Cartoon Analysis</h3>
+                    <p class="card__description">An interactive cartoon analysis activity for History and Progress.</p>
+                    <a class="card__open" href="https://danrades.github.io/ObamaCartoon/" target="_blank" rel="noopener noreferrer">Open page ↗</a>
+                </article>
+
+                <article class="card" data-search="IntStudiesRevision interactive study guide intercultural studies">
+                    <p class="card__repo">IntStudiesRevision</p>
+                    <h3>Interactive Study Guide – Intercultural Studies</h3>
+                    <p class="card__description">An interactive study guide for Intercultural Studies.</p>
+                    <a class="card__open" href="https://danrades.github.io/IntStudiesRevision/" target="_blank" rel="noopener noreferrer">Open page ↗</a>
+                </article>
+
+                <article class="card" data-search="promisesprogress interactive lesson promises progress">
+                    <p class="card__repo">promisesprogress</p>
+                    <h3>Promises and Progress</h3>
+                    <p class="card__description">An interactive lesson about promises and progress.</p>
+                    <a class="card__open" href="https://danrades.github.io/promisesprogress/" target="_blank" rel="noopener noreferrer">Open page ↗</a>
+                </article>
+
+                <article class="card" data-search="civilrights freedom citizenship civil rights emancipation reconstruction plessy king">
+                    <p class="card__repo">civilrights</p>
+                    <h3>Freedom, Citizenship and Civil Rights</h3>
+                    <p class="card__description">A learning sequence on emancipation, reconstruction, segregation and civil rights.</p>
+                    <a class="card__open" href="https://danrades.github.io/civilrights/" target="_blank" rel="noopener noreferrer">Open overview ↗</a>
+                    <ul class="subpages" aria-label="Module">
+                        <li><a href="https://danrades.github.io/civilrights/module-1-emancipation.html" target="_blank" rel="noopener noreferrer">Module 1 – Emancipation</a></li>
+                        <li><a href="https://danrades.github.io/civilrights/module-2-reconstruction.html" target="_blank" rel="noopener noreferrer">Module 2 – Reconstruction</a></li>
+                        <li><a href="https://danrades.github.io/civilrights/module-3-plessy.html" target="_blank" rel="noopener noreferrer">Module 3 – Plessy v. Ferguson</a></li>
+                        <li><a href="https://danrades.github.io/civilrights/module-4-king.html" target="_blank" rel="noopener noreferrer">Module 4 – Martin Luther King Jr.</a></li>
+                    </ul>
+                </article>
+
+                <article class="card" data-search="kaiserreich-training nationalismus militarismus lernseite">
+                    <p class="card__repo">kaiserreich-training</p>
+                    <h3>Nationalismus und Militarismus im Kaiserreich</h3>
+                    <p class="card__description">Eine Lernseite zu Nationalismus und Militarismus im Kaiserreich.</p>
+                    <a class="card__open" href="https://danrades.github.io/kaiserreich-training/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="kriegsschauplaetze kriegsschauplätze wissensmission">
+                    <p class="card__repo">kriegsschauplaetze</p>
+                    <h3>Kriegsschauplätze – Wissensmission</h3>
+                    <p class="card__description">Eine interaktive Wissensmission zu Kriegsschauplätzen.</p>
+                    <a class="card__open" href="https://danrades.github.io/kriegsschauplaetze/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="nationalismen nationen nationalismen übungsseite">
+                    <p class="card__repo">nationalismen</p>
+                    <h3>Nationen und Nationalismen – Übungsseite</h3>
+                    <p class="card__description">Übungen zu Nationen und Nationalismen.</p>
+                    <a class="card__open" href="https://danrades.github.io/nationalismen/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="qrcode qr code generator">
+                    <p class="card__repo">qrcode</p>
+                    <h3>QR Code Generator</h3>
+                    <p class="card__description">Erstelle QR Codes mit individuellen Einstellungen.</p>
+                    <a class="card__open" href="https://danrades.github.io/qrcode/qr-generator.html" target="_blank" rel="noopener noreferrer">Generator öffnen ↗</a>
+                </article>
+
+                <article class="card" data-search="WWII 1945 kriegsende weg frieden learningapp zweiter weltkrieg">
+                    <p class="card__repo">WWII</p>
+                    <h3>1945 – Kriegsende und der Weg zum Frieden</h3>
+                    <p class="card__description">Eine LearningApp mit Übungen zum Kriegsende und Frieden nach dem Zweiten Weltkrieg.</p>
+                    <a class="card__open" href="https://danrades.github.io/WWII/" target="_blank" rel="noopener noreferrer">Seite öffnen ↗</a>
+                </article>
+
+                <p class="empty-state" id="empty-state" hidden>Keine passenden Seiten gefunden. Probiere einen anderen Suchbegriff.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <span>Gehostet mit GitHub Pages</span>
+        <a href="https://github.com/danrades" target="_blank" rel="noopener noreferrer">GitHub-Profil ansehen ↗</a>
+    </footer>
 
     <script>
-        lucide.createIcons();
+        const search = document.querySelector("#search");
+        const cards = [...document.querySelectorAll(".card")];
+        const count = document.querySelector("#result-count");
+        const emptyState = document.querySelector("#empty-state");
+
+        function updateDirectory() {
+            const query = search.value.trim().toLocaleLowerCase();
+            let visible = 0;
+
+            for (const card of cards) {
+                const matches = `${card.dataset.search} ${card.textContent}`.toLocaleLowerCase().includes(query);
+                card.hidden = !matches;
+                if (matches) visible += 1;
+            }
+
+            count.textContent = `${visible} von ${cards.length} Seiten`;
+            emptyState.hidden = visible !== 0;
+        }
+
+        search.addEventListener("input", updateDirectory);
+        updateDirectory();
     </script>
 </body>
 </html>
