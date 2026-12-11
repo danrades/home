@@ -30,6 +30,18 @@
 
         a { color: inherit; }
 
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
         .hero {
             padding: 64px 24px 58px;
             color: #fff;
@@ -207,7 +219,7 @@
         <div class="hero__inner">
             <p class="eyebrow">Danrades · GitHub Pages</p>
             <h1>Meine Seiten</h1>
-            <p>Lernseiten, Unterrichtswerkzeuge und Projekte an einem Ort. Suche nach einem Titel oder Repository, um direkt loszulegen.</p>
+            <p>Lernseiten, Unterrichtswerkzeuge und Projekte an einem Ort. Neue HTML-Seiten aus veröffentlichten Repositories werden täglich ergänzt.</p>
         </div>
     </header>
 
@@ -217,6 +229,7 @@
                 <div>
                     <h2 id="directory-title">Seitenverzeichnis</h2>
                     <p class="count" id="result-count" aria-live="polite"></p>
+                    <p class="count" id="directory-status" role="status" hidden></p>
                 </div>
                 <label>
                     <span class="visually-hidden">Seiten durchsuchen</span>
@@ -411,9 +424,10 @@
 
     <script>
         const search = document.querySelector("#search");
-        const cards = [...document.querySelectorAll(".card")];
+        let cards = [...document.querySelectorAll(".card")];
         const count = document.querySelector("#result-count");
         const emptyState = document.querySelector("#empty-state");
+        const directoryStatus = document.querySelector("#directory-status");
 
         function updateDirectory() {
             const query = search.value.trim().toLocaleLowerCase();
@@ -429,8 +443,69 @@
             emptyState.hidden = visible !== 0;
         }
 
+        function createPageCard(entry) {
+            for (const key of ["repository", "path", "title", "description", "url"]) {
+                if (typeof entry[key] !== "string" || !entry[key]) {
+                    throw new Error(`Invalid page entry: missing ${key}`);
+                }
+            }
+
+            const url = new URL(entry.url);
+            if (url.protocol !== "https:") {
+                throw new Error(`Invalid page URL: ${entry.url}`);
+            }
+
+            const card = document.createElement("article");
+            card.className = "card";
+            card.dataset.search = `${entry.repository} ${entry.path} ${entry.title} ${entry.description}`;
+
+            const repository = document.createElement("p");
+            repository.className = "card__repo";
+            repository.textContent = `${entry.repository} · ${entry.path}`;
+
+            const title = document.createElement("h3");
+            title.textContent = entry.title;
+
+            const description = document.createElement("p");
+            description.className = "card__description";
+            description.textContent = entry.description;
+
+            const link = document.createElement("a");
+            link.className = "card__open";
+            link.href = url.href;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Seite öffnen ↗";
+
+            card.append(repository, title, description, link);
+            return card;
+        }
+
+        async function loadDiscoveredPages() {
+            try {
+                const response = await fetch("./pages.json", { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error(`Could not load pages.json (${response.status})`);
+                }
+                const entries = await response.json();
+                if (!Array.isArray(entries)) {
+                    throw new Error("pages.json must contain a JSON array");
+                }
+                for (const entry of entries) {
+                    document.querySelector("#pages").append(createPageCard(entry));
+                }
+                cards = [...document.querySelectorAll(".card")];
+            } catch (error) {
+                console.error("Could not load newly discovered pages.", error);
+                directoryStatus.textContent = "Neu entdeckte Seiten konnten nicht geladen werden.";
+                directoryStatus.hidden = false;
+            }
+            updateDirectory();
+        }
+
         search.addEventListener("input", updateDirectory);
         updateDirectory();
+        loadDiscoveredPages();
     </script>
 </body>
 </html>

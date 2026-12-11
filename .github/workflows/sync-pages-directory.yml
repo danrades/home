@@ -1,0 +1,38 @@
+name: Sync Pages directory
+
+on:
+  schedule:
+    - cron: "41 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-pages-directory
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out home
+        uses: actions/checkout@v4
+
+      - name: Test directory sync
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Discover new published HTML pages
+        run: python3 scripts/sync_pages_directory.py
+
+      - name: Commit directory changes
+        run: |
+          if git diff --quiet -- pages.json; then
+            echo "No new pages to add."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pages.json
+          git commit -m "Update discovered Pages links"
+          git push
